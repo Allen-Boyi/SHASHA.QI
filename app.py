@@ -57,7 +57,10 @@ allowed_origins = [
     "http://localhost:5500",
 ]
 
-CORS(app, supports_credentials=True, origins=allowed_origins)
-
-if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000, debug=True)
+CORS(app, resources={
+    r"/api/resources": {"origins": "*"},
+    r"/api/resources/view": {"origins": "*"},
+    r"/api/resources/download": {"origins": "*"},
+    r"/api/resources/share": {"origins": "*"},
+    r"/*": {"origins": allowed_origins, "supports_credentials": True},
+})host="0.0.0.0", port=5000, debug=True)
