@@ -49,12 +49,14 @@ app.register_blueprint(dbmanager_bp)
 app.register_blueprint(community_bp)
 
 allowed_origins = [
-    Config.WEBSITE_URL,
-    f"{Config.WEBSITE_URL}/",
-    "http://127.0.0.1:5173",
-    "http://localhost:5173",
-    "http://127.0.0.1:5500",
-    "http://localhost:5500",
+    origin for origin in [
+        Config.WEBSITE_URL,
+        f"{Config.WEBSITE_URL}/" if Config.WEBSITE_URL else None,
+        "http://127.0.0.1:5173",
+        "http://localhost:5173",
+        "http://127.0.0.1:5500",
+        "http://localhost:5500",
+    ] if origin
 ]
 
 CORS(app, resources={
@@ -63,4 +65,7 @@ CORS(app, resources={
     r"/api/resources/download": {"origins": "*"},
     r"/api/resources/share": {"origins": "*"},
     r"/*": {"origins": allowed_origins, "supports_credentials": True},
-})host="0.0.0.0", port=5000, debug=True)
+})
+
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=5000, debug=True)
