@@ -106,7 +106,9 @@ def send_confirm_email(username, email, confirm_token):
     except Exception as err:
         print("Error occurred while sending the confirmation email:", err)
         return False
-@app.route("/health", methods=["GET"])
+        
+# after (works)
+@dashboardusers_bp.route("/health", methods=["GET"])
 def health():
     return "ok", 200
     
