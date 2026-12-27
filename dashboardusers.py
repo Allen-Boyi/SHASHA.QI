@@ -106,13 +106,10 @@ def send_confirm_email(username, email, confirm_token):
     except Exception as err:
         print("Error occurred while sending the confirmation email:", err)
         return False
-@dashboardusers_bp.route("/",methods=["GET"])
-def get_users():
-    users=User.query.all()
-    user=[{"username":u.username,"email":u.email} for u in users ]
-    print(user)
-    return jsonify([{"username": user.username,"email": user.email,"user_id": hash_encoder.encode(int(user.user_id))} for user in users])
-
+@app.route("/health", methods=["GET"])
+def health():
+    return "ok", 200
+    
 @dashboardusers_bp.route("/api/login",methods=["POST"])
 def Login():
     missing={}
