@@ -49,9 +49,9 @@ app.register_blueprint(dbmanager_bp)
 app.register_blueprint(community_bp)
 
 allowed_origins = [
-    origin for origin in [
+    origin.rstrip("/") for origin in [
         Config.WEBSITE_URL,
-        f"{Config.WEBSITE_URL}/" if Config.WEBSITE_URL else None,
+        "https://34b37de8-8bc4-4b03-995e-76ec52c594d1.lovableproject.com",
         "http://127.0.0.1:5173",
         "http://localhost:5173",
         "http://127.0.0.1:5500",
@@ -60,10 +60,6 @@ allowed_origins = [
 ]
 
 CORS(app, resources={
-    r"/api/resources": {"origins": "*"},
-    r"/api/resources/view": {"origins": "*"},
-    r"/api/resources/download": {"origins": "*"},
-    r"/api/resources/share": {"origins": "*"},
     r"/*": {"origins": allowed_origins, "supports_credentials": True},
 })
 
