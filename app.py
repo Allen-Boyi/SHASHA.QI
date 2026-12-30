@@ -48,10 +48,14 @@ app.register_blueprint(botusers_bp)
 app.register_blueprint(dbmanager_bp)
 app.register_blueprint(community_bp)
 
+# Every website that calls this API from a browser must be listed here.
 allowed_origins = [
     origin.rstrip("/") for origin in [
         Config.WEBSITE_URL,
+        # Book website: remove the # below and put in its real address
+        # "https://your-website-address",
         "https://34b37de8-8bc4-4b03-995e-76ec52c594d1.lovableproject.com",
+        "https://id-preview--34b37de8-8bc4-4b03-995e-76ec52c594d1.lovable.app",
         "http://127.0.0.1:5173",
         "http://localhost:5173",
         "http://127.0.0.1:5500",
@@ -64,4 +68,4 @@ CORS(app, resources={
 })
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000, debug=True)
+    app.run(host="0.0.0.0", port=5000, debug=False)
