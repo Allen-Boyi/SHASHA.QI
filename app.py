@@ -1,5 +1,5 @@
 import os
-from flask import Flask
+from flask import Flask, request
 from flask_cors import CORS
 
 from botusers import botusers_bp
@@ -48,22 +48,41 @@ app.register_blueprint(botusers_bp)
 app.register_blueprint(dbmanager_bp)
 app.register_blueprint(community_bp)
 
-# Every website that calls this API from a browser must be listed here.
+dashboard_origins = [
+    "https://34b37de8-8bc4-4b03-995e-76ec52c594d1.lovableproject.com",
+    "https://id-preview--34b37de8-8bc4-4b03-995e-76ec52c594d1.lovable.app",
+]
+
 allowed_origins = [
-    origin.rstrip("/") for origin in [
+    origin for origin in [
         Config.WEBSITE_URL,
-        # Book website: remove the # below and put in its real address
-        # "https://your-website-address",
-        "https://34b37de8-8bc4-4b03-995e-76ec52c594d1.lovableproject.com",
-        "https://id-preview--34b37de8-8bc4-4b03-995e-76ec52c594d1.lovable.app",
+        f"{Config.WEBSITE_URL}/" if Config.WEBSITE_URL else None,
         "http://127.0.0.1:5173",
         "http://localhost:5173",
         "http://127.0.0.1:5500",
         "http://localhost:5500",
+        *dashboard_origins,
     ] if origin
 ]
 
+
+# Must stay ABOVE CORS(app, ...): Flask then runs it after flask-cors,
+# so it can override the "*" rules for the dashboard only.
+@app.after_request
+def allow_dashboard_cookies(response):
+    origin = request.headers.get("Origin")
+    if origin in dashboard_origins:
+        response.headers["Access-Control-Allow-Origin"] = origin
+        response.headers["Access-Control-Allow-Credentials"] = "true"
+    response.vary.add("Origin")
+    return response
+
+
 CORS(app, resources={
+    r"/api/resources": {"origins": "*"},
+    r"/api/resources/view": {"origins": "*"},
+    r"/api/resources/download": {"origins": "*"},
+    r"/api/resources/share": {"origins": "*"},
     r"/*": {"origins": allowed_origins, "supports_credentials": True},
 })
 
